@@ -22,7 +22,8 @@ export async function setupDatabase() {
         (index) =>
           JSON.stringify(index.key) === JSON.stringify(key) &&
           Boolean(index.unique) === Boolean(options.unique) &&
-          Boolean(index.partialFilterExpression) === Boolean(options.partialFilterExpression),
+          JSON.stringify(index.partialFilterExpression) ===
+            JSON.stringify(options.partialFilterExpression),
       );
       if (!alreadyThere) await db.collection(name).createIndex(key, options);
     }

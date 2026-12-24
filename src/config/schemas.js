@@ -125,6 +125,13 @@ export const collectionDefinitions = {
       { key: { buyerId: 1, createdAt: -1 } },
       { key: { sellerId: 1, createdAt: -1 } },
       { key: { status: 1, createdAt: -1 } },
+      // Every item is one of a kind, so only one checkout can be open.
+      {
+        key: { listingId: 1 },
+        name: 'one_open_order_per_listing',
+        unique: true,
+        partialFilterExpression: { status: 'pending' },
+      },
       // An item can be sold once. A refund frees it to be sold again.
       {
         key: { listingId: 1 },
