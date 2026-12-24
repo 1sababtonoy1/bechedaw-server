@@ -4,7 +4,11 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "node --watch index.js",
+    "start": "node index.js",
+    "db:setup": "node scripts/setup-database.js",
+    "seed": "node scripts/seed.js",
+    "verify:access": "node scripts/verify-access.js"
   },
   "keywords": [],
   "author": "",
@@ -14,6 +18,11 @@
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
-    "mongodb": "^8.0.0"
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "jose": "^6.3.1",
+    "mongodb": "^8.0.0",
+    "multer": "^2.5.0",
+    "zod": "^4.6.7"
   }
 }
