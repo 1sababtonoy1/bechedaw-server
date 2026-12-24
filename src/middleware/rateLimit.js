@@ -14,6 +14,7 @@ const limiter = (windowMs, limit, message) =>
   });
 
 export const apiLimiter = limiter(60 * 1000, 300, 'Too many requests. Please slow down.');
+export const viewLimiter = limiter(60 * 1000, 30, 'Too many requests. Please slow down.');
 export const uploadLimiter = limiter(10 * 60 * 1000, 40, 'Too many uploads. Please wait a while.');
 export const checkoutLimiter = limiter(10 * 60 * 1000, 20, 'Too many checkout attempts.');
 export const assistantLimiter = limiter(

@@ -17,6 +17,8 @@ function toApiError(error) {
   if (error.type === 'entity.parse.failed') {
     return new ApiError(400, 'The request body is not valid JSON');
   }
+  // An address with broken percent-encoding.
+  if (error instanceof URIError) return new ApiError(400, 'The address is not valid');
   if (error.type === 'entity.too.large') return new ApiError(413, 'The request is too large');
   return null;
 }

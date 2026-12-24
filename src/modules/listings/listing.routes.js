@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { collections } from '../../config/db.js';
 import { requireNotSuspended, requireOwner } from '../../middleware/auth.js';
+import { viewLimiter } from '../../middleware/rateLimit.js';
 import { validate } from '../../middleware/validate.js';
 import { idParams } from '../../utils/validation.js';
 import * as controller from './listing.controller.js';
@@ -22,7 +23,7 @@ export const listingRoutes = Router()
   .get('/', validate({ query: browseQuery }), controller.browse)
   .get('/featured', validate({ query: featuredQuery }), controller.featured)
   .get('/:id', byId, controller.getPublic)
-  .post('/:id/views', byId, controller.addView);
+  .post('/:id/views', viewLimiter, byId, controller.addView);
 
 const own = requireOwner(
   { findOne: (filter) => collections.listings.findOne({ ...filter, deletedAt: null }) },
