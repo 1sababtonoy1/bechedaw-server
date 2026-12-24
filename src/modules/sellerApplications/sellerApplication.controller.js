@@ -1,7 +1,7 @@
 import * as service from './sellerApplication.service.js';
 
 export async function apply(req, res) {
-  const data = await service.apply(req.user, req.valid.body, req.document);
+  const data = await service.apply(req.user, req.valid.body, req.upload);
   res.status(201).json({ success: true, message: 'Application sent for review', data });
 }
 

@@ -1,7 +1,8 @@
 import * as userService from './user.service.js';
 
 export function getMe(req, res) {
-  res.json({ success: true, data: userService.toAccount(req.user) });
+  const data = { ...userService.toAccount(req.user), wishlist: req.user.wishlist ?? [] };
+  res.json({ success: true, data });
 }
 
 export async function updateMe(req, res) {

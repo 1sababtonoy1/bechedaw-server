@@ -1,18 +1,13 @@
 import { z } from 'zod';
 import { SELLER_STATUSES } from '../../config/constants.js';
-import { atLeastOneField, imageUrl, pageQuery, trimmed } from '../../utils/validation.js';
-
-const phone = z
-  .string()
-  .trim()
-  .regex(/^(\+?880|0)1[3-9]\d{8}$/, 'Enter a valid Bangladeshi mobile number');
+import { atLeastOneField, imageUrl, pageQuery, phoneNumber, trimmed } from '../../utils/validation.js';
 
 // Strict: role, sellerStatus or isBanned in the body is an error, not ignored.
 export const updateProfileBody = atLeastOneField(
   z.strictObject({
     name: trimmed('Name', 2, 60).optional(),
     profileImage: imageUrl.optional(),
-    phone: phone.or(z.literal('')).optional(),
+    phone: phoneNumber.or(z.literal('')).optional(),
     address: z.string().trim().max(200, 'Address must be at most 200 characters').optional(),
   }),
 );

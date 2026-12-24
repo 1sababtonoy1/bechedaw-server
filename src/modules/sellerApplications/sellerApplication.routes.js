@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { requireAuth, requireRole } from '../../middleware/auth.js';
 import { applicationLimiter } from '../../middleware/rateLimit.js';
-import { uploadDocument } from '../../middleware/uploadDocument.js';
+import { uploadDocument } from '../../middleware/uploadFile.js';
 import { validate } from '../../middleware/validate.js';
 import { idParams } from '../../utils/validation.js';
 import * as controller from './sellerApplication.controller.js';
