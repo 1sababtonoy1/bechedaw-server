@@ -8,13 +8,17 @@
     "start": "node index.js",
     "db:setup": "node scripts/setup-database.js",
     "seed": "node scripts/seed.js",
-    "verify:access": "node scripts/verify-access.js"
+    "verify:access": "node scripts/verify/access.js",
+    "verify:marketplace": "node scripts/verify/marketplace.js",
+    "verify:assistant": "node scripts/verify/assistant.js",
+    "verify:payment": "node scripts/verify/payment.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "module",
   "dependencies": {
+    "@google/genai": "^3.12.0",
     "cors": "^2.8.6",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
@@ -23,6 +27,7 @@
     "jose": "^6.3.1",
     "mongodb": "^8.0.0",
     "multer": "^2.5.0",
+    "stripe": "^23.4.0",
     "zod": "^4.6.7"
   }
 }
