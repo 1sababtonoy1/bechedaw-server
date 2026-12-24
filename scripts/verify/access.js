@@ -34,7 +34,7 @@ async function checkRegistration() {
   await expectRefusal('weak password refused', { password: 'verify1' });
   await expectRefusal('short password refused', { password: 'Ver1' });
   await expectRefusal('missing account type refused', { accountType: undefined });
-  await expectRefusal('non-https profile image refused', { image: 'javascript:alert(1)' });
+  await expectRefusal('profile image at sign-up refused', { image: 'https://evil.example/a.png' });
 
   // BetterAuth replaces protected fields that have a default value.
   const escalation = await register('escalation', { role: 'admin', isBanned: true });
@@ -236,6 +236,12 @@ try {
   await checkApplications(tokens);
   await checkAdminActions(tokens, { seller: idOf('seller'), buyer: idOf('buyer'), buyer2: idOf('buyer2') });
   await checkCategories(tokens.admin);
+
+  const closed = ['/update-user', '/change-password', '/change-email', '/delete-user', '/link-social'];
+  const answers = await Promise.all(
+    closed.map((path) => authRequest(path, { body: { name: 'x' }, cookie: buyer.cookie })),
+  );
+  check('unused account routes are closed', answers.every(({ status }) => status === 404), true);
 
   await authRequest('/sign-out', { body: {}, cookie: buyer.cookie });
   check('session ends on logout', (await authRequest('/token', { cookie: buyer.cookie })).status, 401);
