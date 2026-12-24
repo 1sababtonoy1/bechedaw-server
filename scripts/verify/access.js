@@ -3,64 +3,21 @@
 //   npm run verify:access
 // Temporary accounts are created under a unique tag and removed at the end.
 import { ObjectId } from 'mongodb';
-import { closeMongoDB, collections, connectToMongoDB, db } from '../src/config/db.js';
-import { env } from '../src/config/env.js';
-import { accounts } from './seed-data.js';
-
-const web = env.clientUrl;
-const api = process.env.API_URL || `http://localhost:${env.port}`;
-const tag = `verify-${Date.now()}`;
-let failures = 0;
-
-function check(label, actual, expected) {
-  const passed = actual === expected;
-  if (!passed) failures += 1;
-  console.log(`${passed ? 'ok  ' : 'FAIL'} ${label}${passed ? '' : `: got ${actual}, expected ${expected}`}`);
-}
-
-async function authRequest(path, { body, cookie } = {}) {
-  const response = await fetch(`${web}/api/auth${path}`, {
-    method: body ? 'POST' : 'GET',
-    headers: {
-      Origin: web,
-      ...(body && { 'Content-Type': 'application/json' }),
-      ...(cookie && { Cookie: cookie }),
-    },
-    body: body && JSON.stringify(body),
-  });
-  return {
-    status: response.status,
-    data: await response.json().catch(() => null),
-    cookie: response.headers
-      .getSetCookie()
-      .map((value) => value.split(';')[0])
-      .join('; '),
-  };
-}
-
-async function login(email, password) {
-  const { status, cookie } = await authRequest('/sign-in/email', { body: { email, password } });
-  if (status !== 200) return { status };
-  const { data } = await authRequest('/token', { cookie });
-  return { status, cookie, token: data.token };
-}
-
-async function call(method, path, { token, body, form } = {}) {
-  const response = await fetch(`${api}/api${path}`, {
-    method,
-    headers: {
-      ...(token && { Authorization: `Bearer ${token}` }),
-      ...(body && { 'Content-Type': 'application/json' }),
-    },
-    body: form ?? (body && JSON.stringify(body)),
-  });
-  const isJson = response.headers.get('content-type')?.includes('json');
-  return {
-    status: response.status,
-    headers: response.headers,
-    body: isJson ? await response.json() : Buffer.from(await response.arrayBuffer()),
-  };
-}
+import { closeMongoDB, collections, connectToMongoDB, db } from '../../src/config/db.js';
+import { accounts } from '../seed-data.js';
+import {
+  api,
+  authRequest,
+  call,
+  check,
+  finish,
+  login,
+  loginTemporary,
+  register,
+  removeTemporaryData,
+  tag,
+  web,
+} from './helpers.js';
 
 const document = Buffer.concat([Buffer.from('%PDF-1.4\n'), Buffer.from(tag)]);
 function applicationForm(file = document) {
@@ -70,19 +27,6 @@ function applicationForm(file = document) {
   form.set('document', new Blob([file], { type: 'application/pdf' }), 'nid.pdf');
   return form;
 }
-
-const password = 'Verify1';
-const register = (kind, extra = {}) =>
-  authRequest('/sign-up/email', {
-    body: {
-      name: `Verify ${kind}`,
-      email: `${tag}-${kind}@bechedaw.example`,
-      password,
-      accountType: kind === 'seller' ? 'sell' : 'buy',
-      ...extra,
-    },
-  });
-const loginTemporary = (kind) => login(`${tag}-${kind}@bechedaw.example`, password);
 
 async function checkRegistration() {
   const expectRefusal = async (label, extra) =>
@@ -296,19 +240,9 @@ try {
   await authRequest('/sign-out', { body: {}, cookie: buyer.cookie });
   check('session ends on logout', (await authRequest('/token', { cookie: buyer.cookie })).status, 401);
 } finally {
-  const users = await collections.users.find({ email: { $regex: `^${tag}` } }).toArray();
-  const userId = { $in: users.map(({ _id }) => _id) };
-  await Promise.all([
-    collections.sellerApplications.deleteMany({ userId }),
-    collections.notifications.deleteMany({ userId }),
-    collections.sessions.deleteMany({ userId }),
-    db.collection('account').deleteMany({ userId }),
-    collections.listings.deleteMany({ title: tag }),
-    collections.categories.deleteMany({ name: `Verify ${tag}` }),
-  ]);
-  await collections.users.deleteMany({ _id: userId });
+  await collections.categories.deleteMany({ name: `Verify ${tag}` });
+  await removeTemporaryData();
   await closeMongoDB();
 }
 
-console.log(failures ? `\n${failures} checks failed` : '\nAll checks passed');
-process.exitCode = failures ? 1 : 0;
+finish();
