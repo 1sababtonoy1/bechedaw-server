@@ -46,9 +46,11 @@ async function seedAccount({ email, password, ...profile }) {
         emailVerified: true,
         isBanned: false,
         isSuspended: false,
+        // Older than the demo listings.
+        createdAt: ago(320),
         updatedAt: now,
       },
-      $setOnInsert: { wishlist: [], createdAt: now },
+      $setOnInsert: { wishlist: [] },
     },
     { upsert: true, returnDocument: 'after' },
   );
