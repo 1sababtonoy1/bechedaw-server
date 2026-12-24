@@ -1,7 +1,7 @@
 {
   "name": "bechedaw-server",
   "version": "1.0.0",
-  "description": "",
+  "description": "API of the Bechedaw.com marketplace",
   "main": "index.js",
   "scripts": {
     "dev": "node --watch index.js",
@@ -29,5 +29,8 @@
     "multer": "^2.5.0",
     "stripe": "^23.4.0",
     "zod": "^4.6.7"
+  },
+  "engines": {
+    "node": ">=22.24.0"
   }
 }

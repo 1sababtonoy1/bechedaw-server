@@ -1,8 +1,8 @@
-import { app } from './src/app.js';
+import app from './src/app.js';
 import { connectToMongoDB } from './src/config/db.js';
 import { env } from './src/config/env.js';
 
-// Vercel imports the exported app and handles requests itself.
+// Vercel imports the app and handles requests itself.
 if (!process.env.VERCEL) {
   await connectToMongoDB();
   app.listen(env.port, (error) => {

@@ -35,7 +35,7 @@ import { uploadRoutes } from './modules/uploads/upload.routes.js';
 import { adminUserRoutes, userRoutes } from './modules/users/user.routes.js';
 import { wishlistRoutes } from './modules/wishlist/wishlist.routes.js';
 
-export const app = express();
+const app = express();
 
 // Vercel puts one proxy in front of the app; rate limits need the client IP.
 app.set('trust proxy', 1);
@@ -101,3 +101,6 @@ app.use(
 
 app.use(notFound);
 app.use(errorHandler);
+
+// Vercel finds this file by itself and serves the default export.
+export default app;
