@@ -54,9 +54,9 @@ export function getLatest(userId) {
   );
 }
 
-export function list({ status, page, limit }) {
+export function list({ status, user, page, limit }) {
   return paginate(collections.sellerApplications, {
-    match: status ? { status } : {},
+    match: { ...(status && { status }), ...(user && { userId: user }) },
     sort: { createdAt: -1 },
     page,
     limit,

@@ -97,7 +97,14 @@ export async function forSeller(sellerId) {
 }
 
 export async function overview() {
-  const [users, listings, orders, monthlyOrders, monthlyListings] = await Promise.all([
+  const [
+    users,
+    listings,
+    { averageOrder, ...orders },
+    monthlyOrders,
+    monthlyListings,
+    { pending: pendingApplications },
+  ] = await Promise.all([
     first(
       collections.users,
       [
@@ -130,18 +137,35 @@ export async function overview() {
             revenue: sumIf(isPaid, '$amount'),
             refunded: sumIf({ $eq: ['$paymentStatus', 'refunded'] }, '$amount'),
             openRefundRequests: countIf({ $eq: ['$refund.status', 'requested'] }),
+            // $avg skips the nulls of unpaid orders.
+            averageOrder: { $avg: { $cond: [isPaid, '$amount', null] } },
           },
         },
+        { $set: { averageOrder: { $round: [{ $ifNull: ['$averageOrder', 0] }, 0] } } },
       ],
-      { total: 0, revenue: 0, refunded: 0, openRefundRequests: 0 },
+      { total: 0, revenue: 0, refunded: 0, openRefundRequests: 0, averageOrder: 0 },
     ),
     all(
       collections.orders,
       monthlyTrend({ totals: { orders: { $sum: 1 }, revenue: sumIf(isPaid, '$amount') } }),
     ),
     all(collections.listings, monthlyTrend({ totals: { listings: { $sum: 1 } } })),
+    // Buyers can apply too, so this is not the number of pending sellers.
+    first(
+      collections.sellerApplications,
+      [{ $match: { status: 'pending' } }, { $group: { _id: null, pending: { $sum: 1 } } }],
+      { pending: 0 },
+    ),
   ]);
-  return { users, listings, orders, monthlyOrders, monthlyListings };
+  return {
+    users,
+    listings,
+    orders,
+    averageOrder,
+    pendingApplications,
+    monthlyOrders,
+    monthlyListings,
+  };
 }
 
 const popularCategories = [
