@@ -58,7 +58,7 @@ Optional: in Stripe, add a webhook to `https://YOUR-API/api/payments/webhook` fo
 - [ ] All three demo accounts log in, and stay logged in after a refresh of their dashboard
 - [ ] `/dashboard/admin` sends a buyer to the no-access page
 - [ ] A purchase with card `4242 4242 4242 4242` ends on "Your order is confirmed"
-- [ ] A photo upload works. ImgBB refused uploads from the development network, so test this early
+- [ ] A photo upload works. Test with a real photo: ImgBB refuses the well-known 1-pixel sample images, even the one in its own docs, with a misleading "forbidden" message
 - [ ] The assistant answers
 
 ## If something fails
