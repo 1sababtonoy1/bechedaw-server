@@ -1,32 +1,14 @@
-import express from 'express'
-import cors from 'cors';
-import 'dotenv/config'
-import { MongoClient } from 'mongodb';
+import { app } from './src/app.js';
+import { connectToMongoDB } from './src/config/db.js';
+import { env } from './src/config/env.js';
 
-const app = express();
-const port = process.env.PORT || 5000
-
-//middleware
-app.use(express.json());
-app.use(cors());
-
-const client = new MongoClient(`mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASSWORD}@cluster0.pbjsdhn.mongodb.net/`);
-export async function connectToMongoDB() {
-  try {
-    await client.connect();
-    console.log("You successfully connected to MongoDB!");
-    return client;
-  } catch (err) {
-    console.dir(err);
-  }
+// Vercel imports the exported app and handles requests itself.
+if (!process.env.VERCEL) {
+  await connectToMongoDB();
+  app.listen(env.port, (error) => {
+    if (error) throw error;
+    console.log(`bechedaw is running on port ${env.port}`);
+  });
 }
 
-const connectedClient = await connectToMongoDB();
-
-app.get('/', (req, res) => {
-  res.send('bechedaw is running');
-});
-
-app.listen(port, ()=>{
-    console.log(`bechedaw is running on port ${port}`)
-});
+export default app;
